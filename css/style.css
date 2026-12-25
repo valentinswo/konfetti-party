@@ -690,3 +690,83 @@ body.s7-on #app { max-width: none; }
   .s7-mid .s7-piles { gap: 20px; }
 }
 @media (orientation: landscape) and (min-height: 700px) { .s7-mid { top: 24%; bottom: 8%; } }
+
+/* 🎧 Jahrgangs-DJ */
+.g-dj { background: linear-gradient(135deg, #1ed760, #0b8f6b 55%, #13235b); }
+.dj-green { background: linear-gradient(135deg, #1ed760, #12a44b) !important; color: #04210f; }
+.dj-spot { display: flex; justify-content: space-between; align-items: center; background: rgba(30, 215, 96, .14); border: 1px solid rgba(30, 215, 96, .45); border-radius: 16px; padding: 12px 14px; font-weight: 800; }
+.dj-help { background: var(--card); border-radius: 16px; padding: 12px 14px; font-size: .92rem; line-height: 1.45; }
+.dj-help ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; }
+.dj-help a { color: #1ed760; font-weight: 800; }
+.dj-copy { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.dj-copy code { flex: 1; background: rgba(0,0,0,.35); border-radius: 10px; padding: 8px 10px; font-size: .8rem; word-break: break-all; }
+input.bad { border-color: #ff5a5a !important; }
+.dj-packs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dj-pack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 18px; background: var(--card); border: 2px solid transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.dj-pack span { font-size: 1.7rem; } .dj-pack b { font-size: 1.02rem; } .dj-pack small { opacity: .7; font-size: .78rem; line-height: 1.25; }
+.dj-pack.on { border-color: #1ed760; background: rgba(30, 215, 96, .14); }
+.dj-rules { background: var(--card); border-radius: 16px; padding: 10px 14px; font-size: .9rem; line-height: 1.45; }
+.dj-rules summary { font-weight: 800; cursor: pointer; } .dj-rules ul { padding-left: 18px; margin: 8px 0 2px; display: grid; gap: 6px; }
+
+.dj { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(14px + var(--safe-b)); }
+.dj-score { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 6px; scrollbar-width: none; }
+.dj-score span { flex: none; display: flex; align-items: center; gap: 5px; background: var(--card); border-radius: 99px; padding: 4px 10px 4px 4px; font-size: .82rem; border: 2px solid transparent; }
+.dj-score span.on { border-color: #1ed760; }
+.dj-score .ava { width: 26px; height: 26px; font-size: .9rem; }
+.dj-coins { font-size: .72rem; letter-spacing: -2px; }
+.dj-turn { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.15rem; margin: 6px 0; }
+.dj-center { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 16px; flex: 1; justify-content: center; }
+.dj-vinyl { width: min(48vw, 210px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: radial-gradient(circle, #1ed760 0 17%, #0b0b12 17.5% 19%, #1b1b26 19.5% 30%, #0b0b12 30.5% 31%, #1b1b26 31.5% 44%, #0b0b12 44.5% 45%, #1b1b26 45.5% 70%, #0b0b12 70.5%);
+  box-shadow: 0 10px 40px rgba(30, 215, 96, .25), inset 0 0 0 3px rgba(255,255,255,.05); }
+.dj-vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 10%, rgba(255,255,255,.12) 14%, transparent 20% 60%, rgba(255,255,255,.08) 64%, transparent 70%); }
+.dj-vinyl span { font-size: 2rem; z-index: 1; }
+.dj-vinyl.spin { animation: djspin 2.4s linear infinite; }
+@keyframes djspin { to { transform: rotate(360deg); } }
+.dj-ctrl { display: flex; gap: 10px; }
+.dj-actions { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
+.dj-ask { text-align: center; font-weight: 800; margin: 0; font-size: 1.02rem; }
+.dj-line { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 8px 4px 12px; scroll-snap-type: x proximity; scrollbar-width: none; justify-content: safe center; }
+.dj-card { flex: none; width: 82px; height: 104px; border-radius: 14px; padding: 7px 6px; display: flex; flex-direction: column; gap: 2px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.35); scroll-snap-align: center; overflow: hidden; }
+.dj-card b { font-size: 1.55rem; line-height: 1; letter-spacing: -.5px; }
+.dj-card small { font-size: .64rem; font-weight: 800; opacity: .95; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dj-card i { font-style: normal; font-size: .64rem; opacity: .85; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.d60 { background: linear-gradient(160deg, #f7b733, #fc4a1a); } .d70 { background: linear-gradient(160deg, #f857a6, #a83279); }
+.d80 { background: linear-gradient(160deg, #00c6ff, #7b2ff7); } .d90 { background: linear-gradient(160deg, #11998e, #2b5876); }
+.d00 { background: linear-gradient(160deg, #ff6a00, #ee0979); } .d10 { background: linear-gradient(160deg, #4776e6, #8e54e9); }
+.d20 { background: linear-gradient(160deg, #1ed760, #0b6e8f); }
+.dj-card.new { outline: 3px solid #fff; animation: djdrop .6s cubic-bezier(.3,1.5,.5,1); }
+@keyframes djdrop { from { transform: translateY(-40px) scale(.6); opacity: 0; } }
+.dj-gap { flex: none; width: 34px; height: 104px; border-radius: 12px; border: 2px dashed rgba(255,255,255,.3); background: rgba(255,255,255,.04); color: rgba(255,255,255,.7); font-size: 1.2rem; cursor: pointer; transition: width .2s, background .2s; }
+.dj-gap.on { width: 70px; border: 2px solid #1ed760; background: rgba(30, 215, 96, .22); color: #fff; font-size: 1.8rem; animation: pickpulse 1.2s ease-in-out infinite; }
+.dj-gap.blocked { opacity: .35; }
+.dj-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.dj-row.two { display: grid; grid-template-columns: 1fr 1fr; }
+.dj-row.two .btn { padding: 14px 8px; }
+.dj-reveal { display: flex; align-items: center; gap: 14px; border-radius: 22px; padding: 14px; width: min(100%, 460px); box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: spotin .5s cubic-bezier(.3,1.5,.5,1); }
+.dj-reveal img, .dj-reveal .dj-vinyl { width: 110px; height: 110px; border-radius: 14px; flex: none; object-fit: cover; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.dj-reveal .dj-vinyl { border-radius: 50%; }
+.dj-reveal > div { display: flex; flex-direction: column; min-width: 0; }
+.dj-year { font-size: 2.8rem; line-height: 1; }
+.dj-title { font-weight: 900; font-size: 1.1rem; line-height: 1.2; } .dj-artist { opacity: .9; font-size: .92rem; }
+.dj-verdict { font-weight: 900; text-align: center; margin: 0; font-size: 1.08rem; padding: 8px 14px; border-radius: 14px; }
+.dj-verdict.good { background: rgba(30, 215, 96, .18); } .dj-verdict.bad { background: rgba(255, 70, 90, .18); } .dj-verdict.steal { background: rgba(255, 184, 0, .2); }
+.dj-bonus { align-self: center; } .dj-bonus.on { background: rgba(255, 184, 0, .25); border-color: var(--accent2); }
+.dj-win { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dj-rank { display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: 14px; padding: 10px 12px; }
+.dj-line.small { justify-content: flex-start; padding-top: 2px; }
+.dj-line.small .dj-card { width: 64px; height: 82px; } .dj-line.small .dj-card b { font-size: 1.15rem; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .dj { display: grid; grid-template-columns: minmax(220px, 38%) 1fr; grid-template-rows: auto auto auto 1fr; height: 100dvh; min-height: 0; column-gap: 8px; }
+  .dj > .top, .dj-score { grid-column: 1 / -1; }
+  .dj-turn { grid-column: 1; grid-row: 3; margin: 0; font-size: 1rem; }
+  .dj-center { grid-column: 1; grid-row: 4; justify-content: center; gap: 8px; }
+  .dj-actions { grid-column: 2; grid-row: 3 / 5; justify-content: center; overflow-y: auto; padding-bottom: 8px; }
+  .dj-vinyl { width: min(30vh, 130px); }
+  .dj-card { height: 86px; width: 70px; } .dj-gap { height: 86px; }
+  .dj-reveal { padding: 10px; gap: 10px; } .dj-reveal img, .dj-reveal .dj-vinyl { width: 76px; height: 76px; } .dj-year { font-size: 2rem; }
+  .dj-verdict { font-size: .9rem; padding: 6px 10px; }
+  .dj-row.two .btn { padding: 10px 8px; }
+}
+.dj-card small { -webkit-line-clamp: 1; display: block; white-space: nowrap; text-overflow: ellipsis; }
+.dj-card i { -webkit-line-clamp: 3; }
