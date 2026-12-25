@@ -136,6 +136,7 @@ const GAMES = [
   { screen: "cards:wwe", emoji: "🤔", title: "Wer würde eher?", sub: "Zeigt auf die Person!", cls: "g-blue" },
   { screen: "cards:ihnn", emoji: "🙈", title: "Ich hab noch nie", sub: "Geständnisse garantiert", cls: "g-pink" },
   { screen: "siebenSetup", emoji: "🍀", title: "Sieben auf einen Streich", sub: "Zocken, bis die Zahlen sich doppeln", cls: "g-teal", big: true },
+  { screen: "djSetup", emoji: "🎧", title: "Jahrgangs-DJ", sub: "Welches Jahr? Songs über Spotify", cls: "g-dj", big: true },
   { screen: "bombSetup", emoji: "💣", title: "Tickende Bombe", sub: "Schnell sein – sonst BOOM!", cls: "g-fire" },
   { screen: "cards:wop", emoji: "🔥", title: "Wahrheit oder Pflicht", sub: "Der Klassiker", cls: "g-red" },
 ];
