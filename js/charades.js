@@ -18,12 +18,31 @@ const Char = {
   teams: [], pool: [], turn: 0, cards: [],
   save() { store.set("charSettings", this.settings); },
   modeById(id) { return [...CHAR_MODES, MIX_MODE].find((m) => m.id === id) || CHAR_MODES[0]; },
+  // Begriffe dürfen sich innerhalb von 5 Runden nicht wiederholen (auch über mehrere Spiele hinweg).
+  // Eine Runde = jedes Team war einmal dran. Gemerkt wird: Begriff → Rundennummer.
+  BLOCK_ROUNDS: 5,
+  roundNo() { return store.get("charRoundNo", 0); },
+  newRound() { store.set("charRoundNo", this.roundNo() + 1); this.pool = []; },
+  used() { return store.get("charUsed", {}); },
+  markUsed(w) {
+    const u = this.used(), now = this.roundNo();
+    u[w] = now;
+    for (const k in u) if (u[k] <= now - this.BLOCK_ROUNDS) delete u[k]; // Altes vergessen
+    store.set("charUsed", u);
+  },
   nextCard() {
+    const u = this.used(), now = this.roundNo();
+    const free = (w) => !(w in u) || u[w] <= now - this.BLOCK_ROUNDS;
+    this.pool = this.pool.filter((c) => free(c.w));
     if (!this.pool.length) {
       const cats = CHARADES_CATEGORIES.filter((c) => this.settings.cats.includes(c.id));
-      this.pool = shuffle(cats.flatMap((c) => c.words.map((w) => ({ w, cat: c }))));
+      const all = cats.flatMap((c) => c.words.map((w) => ({ w, cat: c })));
+      this.pool = shuffle(all.filter((c) => free(c.w)));
+      // Alles schon dran gewesen? Dann die am längsten zurückliegenden zuerst
+      if (!this.pool.length) this.pool = shuffle(all).sort((a, b) => (u[b.w] ?? -1) - (u[a.w] ?? -1));
     }
     const card = this.pool.pop();
+    this.markUsed(card.w);
     card.mode = this.settings.mode === "mix" ? pick(CHAR_MODES) : this.modeById(this.settings.mode);
     return card;
   },
@@ -90,6 +109,7 @@ App.screens.charStart = () => {
   Char.teams = Array.from({ length: S.teamCount }, (_, i) => ({ name: (S.teamNames[i] || "").trim() || TEAM_DEFAULTS[i], score: 0 }));
   Char.pool = [];
   Char.turn = 0;
+  Char.roundStarted = -1;
   App.show("charReady");
 };
 
@@ -160,6 +180,7 @@ App.screens.charCountdown = () => {
 App.screens.charPlay = () => {
   const S = Char.settings;
   Char.cards = [];
+  if (Char.turn % Char.teams.length === 0 && Char.roundStarted !== Char.turn) { Char.roundStarted = Char.turn; Char.newRound(); }
   let card = Char.nextCard();
   const end = Date.now() + S.time * 1000;
   App.keepAwake();

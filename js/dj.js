@@ -96,7 +96,7 @@ const DJSpot = {
     const score = (it) => (it.artists.some((x) => norm(x.name).includes(a) || a.includes(norm(x.name))) ? 2 : 0) + (norm(it.name).startsWith(t) ? 1 : 0);
     const best = items.slice().sort((x, y) => score(y) - score(x))[0];
     const img = best.album && best.album.images && best.album.images.length ? best.album.images[Math.min(1, best.album.images.length - 1)].url : "";
-    const res = { uri: best.uri, img };
+    const res = { uri: best.uri, img, artists: best.artists.map((x) => x.name) };
     cache[key] = res;
     store.set("djCache", cache);
     return res;
@@ -155,6 +155,48 @@ const DJ = {
   },
 };
 
+// ---------- Raten: Titel & Interpret (fehlertolerant) ----------
+const DJ_STOP = new Set(["the", "a", "an", "der", "die", "das", "den", "dem", "ein", "eine", "and", "und", "of", "la", "le", "el", "de", "il", "lo", "les", "los", "feat", "ft"]);
+const djNorm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss")
+  .replace(/[&+]/g, " und ").replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const djLev = (a, b) => {
+  if (a === b) return 0;
+  const m = a.length, n = b.length; if (!m || !n) return m || n;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+};
+// Ein Wort gilt als getroffen, wenn es fast gleich geschrieben ist (Tippfehler erlaubt)
+const djTokOk = (g, t) => {
+  const tol = t.length <= 3 ? 0 : t.length <= 5 ? 1 : t.length <= 8 ? 2 : 3;
+  if (djLev(g, t) <= tol) return true;
+  return t.length >= 5 && g.length >= 4 && (t.startsWith(g) || g.startsWith(t)); // abgekürzt/verlängert
+};
+const djTokens = (s) => { const all = djNorm(s).split(" ").filter(Boolean); const k = all.filter((w) => !DJ_STOP.has(w)); return k.length ? k : all; };
+// Passt die Eingabe zu einem Ziel? Ein fehlendes Wort ist ok (die getroffenen Wörter brauchen zusammen mind. 4 Buchstaben).
+const djFits = (guess, target) => {
+  const g = djTokens(guess), t = djTokens(target);
+  if (!g.length || !t.length) return false;
+  const a = g.join(""), b = t.join("");
+  if (djLev(a, b) <= Math.max(1, Math.floor(b.length * 0.25))) return true;
+  const hits = t.filter((w) => g.some((x) => djTokOk(x, w)));
+  return hits.length >= Math.max(1, t.length - 1) && hits.join("").length >= 4;
+};
+// Titel: auch ohne Klammerteil oder nur der Klammerteil zählt ("Remmidemmi" reicht)
+const djTitleOk = (guess, title) => {
+  const parts = [title, title.replace(/\([^)]*\)/g, " "), ...(title.match(/\(([^)]*)\)/g) || []).map((x) => x.slice(1, -1)), ...title.split(/ [-–:] /)];
+  return parts.some((p) => p.trim() && djFits(guess, p));
+};
+// Interpret: ein Name von mehreren reicht (Band oder eine beteiligte Person)
+const djArtistOk = (guess, artist, extra = []) => {
+  const names = [artist, ...artist.split(/,| & | x | feat\.? | ft\.? | and | und | with /i), ...extra].map((n) => n.trim()).filter(Boolean);
+  return names.some((n) => djFits(guess, n));
+};
+
 const decade = (y) => (y < 1970 ? "d60" : y < 1980 ? "d70" : y < 1990 ? "d80" : y < 2000 ? "d90" : y < 2010 ? "d00" : y < 2020 ? "d10" : "d20");
 const djCard = (s, extra = "") => `<div class="dj-card ${decade(s[2])} ${extra}"><b>${s[2]}</b><small>${esc(s[0])}</small><i>${esc(s[1])}</i></div>`;
 const coins = (n) => `<span class="dj-coins">${"🪙".repeat(n) || "–"}</span>`;
@@ -202,7 +244,8 @@ App.screens.djSetup = (note) => {
           <ul>
             <li>Alle starten mit einer aufgedeckten Song-Karte und 2 🪙.</li>
             <li>Wer dran ist, hört den Song und tippt die passende Lücke in der eigenen Zeitleiste an. Gleiches Jahr wie ein Nachbar zählt als richtig.</li>
-            <li>Titel <b>und</b> Interpret laut richtig genannt = +1 🪙 (höchstens 5).</li>
+            <li>Nach dem Einsortieren tippt die Person <b>Titel und Interpret</b> ein. Beides richtig = +1 🪙 (höchstens 5). Tippfehler und ein fehlendes Wort sind ok, beim Interpreten reicht ein Name.</li>
+            <li>🔔 Wer es nicht weiß, gibt ab: Dann darf raten, wer zuerst auf den eigenen Namen tippt.</li>
             <li>🙋 <b>Einspruch</b> (1 🪙): Jemand anderes glaubt, die Lücke ist falsch, und wählt eine andere. Liegt die Person richtig, bekommt sie die Karte.</li>
             <li>⏭️ <b>Song tauschen</b> kostet 1 🪙, 🛒 <b>Karte kaufen</b> (Song wird direkt richtig eingelegt) kostet 3 🪙.</li>
           </ul>
@@ -308,7 +351,7 @@ App.screens.djPlay = () => {
           </div>`}
           <div class="dj-row two">
             <button class="btn btn-ghost" id="objection" ${DJ.gap === null || !others.some((p) => p.coins > 0) ? "disabled" : ""}>🙋 Einspruch</button>
-            <button class="btn btn-primary" id="reveal" ${DJ.gap === null ? "disabled" : ""}>🎉 Auflösen</button>
+            <button class="btn btn-primary" id="toGuess" ${DJ.gap === null ? "disabled" : ""}>🗣️ Weiter zum Raten</button>
           </div>`;
       } else if (DJ.challenger === null) {
         actions = `<p class="dj-ask">🙋 Wer legt Einspruch ein? (kostet 1 🪙)</p>
@@ -319,8 +362,28 @@ App.screens.djPlay = () => {
         actions = `<p class="dj-ask">🙋 ${esc(ch.name)}: Welche Lücke ist richtig?</p>
           ${timeline(me, { pickable: true, chosen: DJ.cgap, blocked: DJ.gap })}
           <div class="dj-row two"><button class="btn btn-ghost" id="cancel">Abbrechen</button>
-          <button class="btn btn-primary" id="reveal" ${DJ.cgap === null ? "disabled" : ""}>🎉 Auflösen</button></div>`;
+          <button class="btn btn-primary" id="toGuess" ${DJ.cgap === null ? "disabled" : ""}>🗣️ Weiter zum Raten</button></div>`;
       }
+    } else if (DJ.phase === "guess") {
+      const gp = DJ.players[DJ.guesser];
+      center = `<div class="dj-vinyl small ${DJ.playing ? "spin" : ""}"><span>🎧</span></div>
+        <div class="dj-ctrl"><button class="btn btn-small btn-ghost" id="replay">⏮️ Von vorn</button><button class="btn btn-small btn-ghost" id="pp">${DJ.playing ? "⏸️ Pause" : "▶️ Abspielen"}</button></div>`;
+      actions = `
+        <p class="dj-ask">${App.avatar(gp.name)} ${esc(gp.name)}: Wie heißt der Song? 🪙 für Titel + Interpret</p>
+        <form class="dj-guess" id="guessForm" autocomplete="off">
+          <label>🎵 Titel<input id="gTitle" value="${esc(DJ.gTitle || "")}" placeholder="z. B. Atemlos" autocapitalize="off" spellcheck="false"></label>
+          <label>🎤 Interpret<input id="gArtist" value="${esc(DJ.gArtist || "")}" placeholder="Band oder ein Name reicht" autocapitalize="off" spellcheck="false"></label>
+          <button class="btn btn-primary wide" id="check">✅ Prüfen & auflösen</button>
+        </form>
+        <p class="muted small center">Tippfehler und ein fehlendes Wort sind ok.</p>
+        ${DJ.guesser === DJ.turn ? `<button class="btn btn-ghost wide" id="giveUp">🙅 Weiß ich nicht – an die anderen</button>`
+          : `<button class="btn btn-ghost wide" id="noOne">🤷 Doch nicht – auflösen</button>`}`;
+    } else if (DJ.phase === "buzz") {
+      center = `<div class="dj-vinyl small ${DJ.playing ? "spin" : ""}"><span>🔔</span></div>`;
+      actions = `
+        <p class="dj-ask">🔔 Wer weiß Titel und Interpret?<br><span class="muted">Wer zuerst auf den eigenen Namen tippt, darf raten!</span></p>
+        <div class="dj-buzz">${DJ.players.map((p, i) => (i !== DJ.turn ? `<button class="dj-buzzer" data-buzz="${i}">${App.avatar(p.name, "big")}<b>${esc(p.name)}</b>${coins(p.coins)}</button>` : "")).join("")}</div>
+        <button class="btn btn-ghost wide" id="noOne">🤷 Keiner weiß es – auflösen</button>`;
     } else if (DJ.phase === "reveal") {
       const R = DJ.result, s = DJ.cur;
       center = `
@@ -329,9 +392,16 @@ App.screens.djPlay = () => {
           <div><b class="dj-year">${s[2]}</b><span class="dj-title">${esc(s[1])}</span><span class="dj-artist">${esc(s[0])}</span></div>
         </div>
         <p class="dj-verdict ${R.cls}">${R.text}</p>`;
+      const G = R.guess, gp = G ? DJ.players[G.who] : null;
       actions = `
         ${timeline(R.owner, { reveal: R.ownerGap !== null ? { gap: R.ownerGap, song: s, ok: true } : null })}
-        <button class="chip dj-bonus ${R.bonus ? "on" : ""}" id="bonus" ${me.coins >= 5 && !R.bonus ? "disabled" : ""}>${R.bonus ? "✅" : "🗣️"} ${esc(me.name)} hat Titel + Interpret genannt: +1 🪙</button>
+        ${G ? `<div class="dj-guessres ${G.coin ? "good" : ""}">
+            <b>${App.avatar(gp.name)} ${esc(gp.name)} hat geraten:</b>
+            <span>${G.titleOk ? "✅" : "❌"} Titel: ${esc(G.title || "–")}</span>
+            <span>${G.artistOk ? "✅" : "❌"} Interpret: ${esc(G.artist || "–")}</span>
+            <em>${G.coin ? (G.capped ? "Richtig! (Münz-Limit von 5 erreicht)" : "Richtig! +1 🪙") : G.titleOk || G.artistOk ? "Nur halb richtig – keine Münze" : "Leider daneben"}</em>
+          </div>
+          ${!G.coin ? `<button class="chip dj-bonus" id="override">👍 Zählt doch (Gruppe entscheidet): +1 🪙 für ${esc(gp.name)}</button>` : ""}` : `<p class="muted center small">Niemand hat geraten.</p>`}
         <button class="btn btn-primary wide" id="next">Weiter ➡️</button>`;
     }
     App.render(`
@@ -371,7 +441,23 @@ App.screens.djPlay = () => {
     bind("objection", () => { DJ.phase = "challenge"; DJ.challenger = null; DJ.cgap = null; draw(); });
     App.on("[data-ch]", "click", (e, el) => { DJ.challenger = +el.dataset.ch; draw(); });
     bind("cancel", () => { DJ.phase = "listen"; DJ.challenger = null; DJ.cgap = null; draw(); });
-    bind("reveal", () => {
+    // Nach dem Einsortieren: erst raten (wer dran ist), dann auflösen
+    bind("toGuess", () => { DJ.phase = "guess"; DJ.guesser = DJ.turn; DJ.gTitle = ""; DJ.gArtist = ""; draw(); setTimeout(() => { const i = $("#gTitle"); if (i) i.focus(); }, 50); });
+    bind("giveUp", () => { DJ.phase = "buzz"; draw(); });
+    App.on("[data-buzz]", "click", (e, el) => { DJ.guesser = +el.dataset.buzz; DJ.gTitle = ""; DJ.gArtist = ""; DJ.phase = "guess"; App.vibrate(60); App.beep(1200, 0.12); draw(); setTimeout(() => { const i = $("#gTitle"); if (i) i.focus(); }, 50); });
+    bind("noOne", () => reveal(null));
+    const gf = $("#guessForm");
+    if (gf) {
+      ["gTitle", "gArtist"].forEach((id) => { $("#" + id).oninput = (e) => { DJ[id] = e.target.value; }; });
+      gf.onsubmit = (e) => {
+        e.preventDefault();
+        const t = $("#gTitle").value.trim(), a = $("#gArtist").value.trim();
+        const titleOk = !!t && djTitleOk(t, DJ.cur[1]);
+        const artistOk = !!a && djArtistOk(a, DJ.cur[0], (DJ.track && DJ.track.artists) || []);
+        reveal({ who: DJ.guesser, title: t, artist: a, titleOk, artistOk });
+      };
+    }
+    const reveal = (guess) => {
       const s = DJ.cur, y = s[2];
       const okMe = DJ.fits(me, DJ.gap, y);
       const ch = DJ.challenger !== null ? DJ.players[DJ.challenger] : null;
@@ -387,15 +473,20 @@ App.screens.djPlay = () => {
         R = { owner: me, cls: "bad", text: `❌ Leider falsch – der Song war von ${y}. Die Karte fliegt raus.` };
       }
       R.ownerGap = R.cls === "bad" ? null : DJ.sorted(R.owner).indexOf(s);
-      R.bonus = false;
+      if (guess) {
+        const gp = DJ.players[guess.who];
+        guess.coin = guess.titleOk && guess.artistOk;
+        if (guess.coin) { guess.capped = gp.coins >= 5; gp.coins = Math.min(5, gp.coins + 1); }
+      }
+      R.guess = guess;
       DJ.result = R; DJ.phase = "reveal";
       App.beep(R.cls === "bad" ? 220 : 880, 0.2); App.vibrate(R.cls === "bad" ? [80, 60, 80] : 40);
-      if (R.cls !== "bad") App.confetti();
+      if (R.cls !== "bad" || (guess && guess.coin)) App.confetti();
       draw();
-    });
-    bind("bonus", () => {
-      const R = DJ.result;
-      R.bonus = !R.bonus; me.coins = Math.min(5, Math.max(0, me.coins + (R.bonus ? 1 : -1)));
+    };
+    bind("override", () => {
+      const G = DJ.result.guess, gp = DJ.players[G.who];
+      G.coin = true; G.titleOk = G.artistOk = true; G.capped = gp.coins >= 5; gp.coins = Math.min(5, gp.coins + 1);
       draw();
     });
     bind("next", () => {
