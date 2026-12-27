@@ -770,3 +770,21 @@ input.bad { border-color: #ff5a5a !important; }
 }
 .dj-card small { -webkit-line-clamp: 1; display: block; white-space: nowrap; text-overflow: ellipsis; }
 .dj-card i { -webkit-line-clamp: 3; }
+/* 🎧 Raten: Titel & Interpret, Buzzer */
+.dj-vinyl.small { width: min(30vw, 120px); }
+.dj-guess { display: grid; gap: 10px; }
+.dj-guess label { display: grid; gap: 4px; font-weight: 800; font-size: .9rem; }
+.dj-guess input { width: 100%; font: inherit; font-size: 1.05rem; padding: 13px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,.14); background: rgba(0,0,0,.3); color: #fff; }
+.dj-guess input:focus { outline: none; border-color: #1ed760; }
+.center { text-align: center; }
+.dj-buzz { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.dj-buzzer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border-radius: 20px; border: 0; color: #fff; font: inherit; cursor: pointer;
+  background: linear-gradient(160deg, #ff4f9a, #7b2ff7); box-shadow: 0 8px 20px rgba(123, 47, 247, .35); animation: pickpulse 1.4s ease-in-out infinite; }
+.dj-buzzer b { font-size: 1.1rem; } .dj-buzzer:active { transform: scale(.95); }
+.dj-guessres { display: grid; gap: 3px; background: var(--card); border-radius: 16px; padding: 10px 14px; font-size: .92rem; }
+.dj-guessres.good { background: rgba(30, 215, 96, .16); border: 1px solid rgba(30, 215, 96, .5); }
+.dj-guessres em { font-style: normal; font-weight: 900; margin-top: 2px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .dj-guess { grid-template-columns: 1fr 1fr; } .dj-guess .btn { grid-column: 1 / -1; padding: 10px; }
+  .dj-guess input { padding: 9px 12px; } .dj-buzzer { padding: 10px 6px; }
+}

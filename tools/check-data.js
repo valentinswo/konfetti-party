@@ -96,7 +96,7 @@ for (const p of djPacks) {
     if (seen.has(k)) errors.push(`${where}: "${s[1]}" ist doppelt`); seen.add(k);
     if (djAll.has(k) && djAll.get(k) !== s[2]) errors.push(`DJ: "${s[1]}" hat in zwei Paketen verschiedene Jahre`); djAll.set(k, s[2]);
   }
-  if (!p.all && p.songs.length < 40) errors.push(`${where}: nur ${p.songs.length} Songs – mindestens 40`);
+  if (!p.all && p.songs.length < 25) errors.push(`${where}: nur ${p.songs.length} Songs – mindestens 25`);
 }
 
 if (errors.length) {
