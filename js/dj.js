@@ -129,15 +129,20 @@ const DJ = {
     for (const s of DJ_PACKS.flatMap((x) => x.songs)) { const k = s[0] + "|" + s[1]; if (!seen.has(k)) { seen.add(k); out.push(s); } }
     return out;
   },
-  // Zuletzt gespielte Songs kommen nach hinten
+  // Jeder Song kommt erst wieder, wenn alle anderen Songs des Pakets dran waren (auch über mehrere Spiele hinweg).
+  // Gemerkt wird pro Song, wann er zuletzt lief (laufende Nummer).
+  songKey: (s) => s[0] + "|" + s[1],
   buildDeck() {
-    const recent = new Set(store.get("djRecent", []));
+    const played = store.get("djPlayed", {});
     const songs = shuffle(this.songsOf(this.settings.pack));
-    this.deck = [...songs.filter((s) => recent.has(s[1])), ...songs.filter((s) => !recent.has(s[1]))]; // pop() nimmt von hinten
+    // pop() nimmt von hinten: nie gespielte Songs ganz hinten, kürzlich gespielte ganz vorne
+    this.deck = songs.sort((a, b) => (played[this.songKey(b)] || 0) - (played[this.songKey(a)] || 0));
   },
   remember(song) {
-    const r = store.get("djRecent", []).filter((t) => t !== song[1]);
-    r.push(song[1]); store.set("djRecent", r.slice(-150));
+    const played = store.get("djPlayed", {});
+    const n = store.get("djPlayCount", 0) + 1;
+    played[this.songKey(song)] = n;
+    store.set("djPlayCount", n); store.set("djPlayed", played);
   },
   draw() { if (!this.deck.length) this.buildDeck(); const s = this.deck.pop(); this.remember(s); return s; },
   me() { return this.players[this.turn]; },

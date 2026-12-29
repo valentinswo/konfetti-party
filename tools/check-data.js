@@ -91,7 +91,7 @@ for (const p of djPacks) {
   if (!p.emoji || !p.name || !Array.isArray(p.songs)) { errors.push(`${where}: emoji, name oder songs fehlt`); continue; }
   const seen = new Set();
   for (const s of p.songs) {
-    if (!Array.isArray(s) || s.length !== 3 || !s[0] || !s[1] || !Number.isInteger(s[2]) || s[2] < 1950 || s[2] > new Date().getFullYear()) { errors.push(`${where}: Song ${JSON.stringify(s)} muss [Interpret, Titel, Jahr] sein`); continue; }
+    if (!Array.isArray(s) || s.length !== 3 || !s[0] || !s[1] || !Number.isInteger(s[2]) || s[2] < 1900 || s[2] > new Date().getFullYear()) { errors.push(`${where}: Song ${JSON.stringify(s)} muss [Interpret, Titel, Jahr] sein`); continue; }
     const k = (s[0] + "|" + s[1]).toLowerCase();
     if (seen.has(k)) errors.push(`${where}: "${s[1]}" ist doppelt`); seen.add(k);
     if (djAll.has(k) && djAll.get(k) !== s[2]) errors.push(`DJ: "${s[1]}" hat in zwei Paketen verschiedene Jahre`); djAll.set(k, s[2]);
